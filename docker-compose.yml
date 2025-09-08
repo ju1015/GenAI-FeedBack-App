@@ -1,0 +1,38 @@
+version: '3'
+
+services:
+  db:
+    image: mongo:latest
+    ports:
+      - "27017:27017"
+    volumes:
+      - ./data/db:/data/db
+    networks:
+      - mongo_django_network
+
+  mongo-express:
+    image: mongo-express:latest
+    environment:
+      - ME_CONFIG_MONGODB_SERVER=db
+    ports:
+      - "8081:8081"
+    depends_on:
+      - db
+    networks:
+      - mongo_django_network
+
+  django:
+    build: .
+    command: python manage.py runserver 0.0.0.0:8000
+    volumes:
+      - .:/app
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+    networks:
+      - mongo_django_network
+
+networks:
+  mongo_django_network:
+    driver: bridge
